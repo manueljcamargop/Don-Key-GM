@@ -27,6 +27,82 @@ DRUM_FAMILY = "Baterías"
 DRUM_KITS = [0, 8, 16, 24, 25, 32, 40, 48]
 
 PHDR, BAG, MOD, GEN, INST, SHDR = 38, 4, 10, 4, 22, 46
+GEN_FILTER_FC, GEN_MODENV_TO_FC, GEN_KEY_RANGE, GEN_VEL_RANGE = 8, 11, 43, 44
+FILTER_DEFAULTS = {GEN_FILTER_FC: 13500, GEN_MODENV_TO_FC: 0}
+BAKE_VELOCITY = 100   # velocidad típica para fijar las modulaciones de filtro
+# Sonidos (banco, programa) cuyo brillo depende de moduladores de filtro y que sin ellos
+# suenan apagados en TinySoundFont. Los demás se dejan exactamente como en el banco.
+BAKE_PRESETS = {(0, 0), (0, 1)}
+
+
+def source_value(src, key, vel):
+    """Valor (0..1 o -1..1) de una fuente de modulador SF2.01; None si depende de un CC."""
+    index, is_cc = src & 0x7F, src & 0x80
+    if is_cc:
+        return None
+    if index == 0:
+        return 1.0
+    if index == 2:
+        x = vel / 127.0
+    elif index == 3:
+        x = key / 127.0
+    else:
+        return None
+    if (src >> 8) & 1:
+        x = 1.0 - x
+    curve = src >> 10
+    if curve == 1:
+        x = x * x            # cóncava (aproximación)
+    elif curve == 2:
+        x = 1.0 - (1.0 - x) * (1.0 - x)   # convexa
+    elif curve == 3:
+        x = 1.0 if x >= 0.5 else 0.0
+    if (src >> 9) & 1:
+        x = 2.0 * x - 1.0
+    return x
+
+
+def bake_filter_mods(gens, mods, preset_level=False):
+    """TinySoundFont ignora los moduladores SF2.01. Algunos sonidos (los pianos de
+    MuseScore_General) cierran el filtro y lo abren con moduladores de velocidad y de
+    nota: aquí se suman a los generadores de filtro evaluados en el centro de la zona."""
+    lo, hi, vlo, vhi = 0, 127, 0, 127
+    for oper, amount in gens:
+        if oper == GEN_KEY_RANGE:
+            lo, hi = amount & 0xFF, amount >> 8
+        if oper == GEN_VEL_RANGE:
+            vlo, vhi = amount & 0xFF, amount >> 8
+    key = (lo + hi) // 2
+    # Con capas de velocidad se usa el centro de cada capa (exacto por capa).
+    vel = (vlo + vhi) // 2 if (vlo, vhi) != (0, 127) else BAKE_VELOCITY
+    add = {}
+    for m in mods:
+        src, dest, amount, amt_src, _ = struct.unpack('<HHhHH', m)
+        if dest not in FILTER_DEFAULTS or amount == 0:
+            continue
+        x = source_value(src, key, vel)
+        y = source_value(amt_src, key, vel) if amt_src else 1.0
+        if x is None or y is None:
+            continue
+        add[dest] = add.get(dest, 0.0) + amount * x * y
+    if not add:
+        return gens
+    out, seen = [], set()
+    for oper, amount in gens:
+        if oper in add:
+            signed = amount - 0x10000 if amount >= 0x8000 else amount
+            amount = int(round(signed + add[oper])) & 0xFFFF
+            seen.add(oper)
+        out.append((oper, amount))
+    for oper, extra in add.items():
+        if oper not in seen:
+            base = 0 if preset_level else FILTER_DEFAULTS[oper]   # en presets los generadores son sumandos
+            out.insert(0, (oper, int(round(base + extra)) & 0xFFFF))
+    if preset_level:
+        return out
+    # Limita el corte del filtro al rango válido (1500..13500 cents).
+    return [(o, max(1500, min(13500, a - 0x10000 if a >= 0x8000 else a)) & 0xFFFF) if o == GEN_FILTER_FC else (o, a)
+            for o, a in out]
 GEN_INSTRUMENT, GEN_SAMPLE_ID = 41, 53
 
 
@@ -85,7 +161,7 @@ class SoundFont:
     def bag_range(bags, index):
         return struct.unpack_from('<HH', bags[index]), struct.unpack_from('<HH', bags[index + 1])
 
-    def extract(self, preset_index):
+    def extract(self, preset_index, bake=False):
         """Devuelve el SF (bytes) con un solo preset y sólo sus muestras."""
         new_pbag, new_pmod, new_pgen = [], [], []
         new_inst, new_ibag, new_imod, new_igen = [], [], [], []
@@ -108,12 +184,18 @@ class SoundFont:
             bag_start = struct.unpack_from('<H', self.inst[old], 20)[0]
             bag_end = struct.unpack_from('<H', self.inst[old + 1], 20)[0]
             new_inst.append(self.inst[old][:20] + struct.pack('<H', len(new_ibag)))
+            global_mods = []
             for b in range(bag_start, bag_end):
                 (g0, m0), (g1, m1) = self.bag_range(self.ibag, b)
                 new_ibag.append(struct.pack('<HH', len(new_igen), len(new_imod)))
                 new_imod.extend(self.imod[m0:m1])
-                for g in range(g0, g1):
-                    oper, amount = struct.unpack_from('<HH', self.igen[g])
+                gens = [struct.unpack_from('<HH', self.igen[g]) for g in range(g0, g1)]
+                is_global = not gens or gens[-1][0] != GEN_SAMPLE_ID
+                if is_global and b == bag_start:
+                    global_mods = list(self.imod[m0:m1])
+                elif not is_global and bake:
+                    gens = bake_filter_mods(gens, global_mods + list(self.imod[m0:m1]))
+                for oper, amount in gens:
                     if oper == GEN_SAMPLE_ID:
                         amount = use_sample(amount)
                     new_igen.append(struct.pack('<HH', oper, amount))
@@ -122,12 +204,18 @@ class SoundFont:
         rec = self.phdr[preset_index]
         bag_start = struct.unpack_from('<H', rec, 24)[0]
         bag_end = struct.unpack_from('<H', self.phdr[preset_index + 1], 24)[0]
+        preset_global_mods = []
         for b in range(bag_start, bag_end):
             (g0, m0), (g1, m1) = self.bag_range(self.pbag, b)
             new_pbag.append(struct.pack('<HH', len(new_pgen), len(new_pmod)))
             new_pmod.extend(self.pmod[m0:m1])
-            for g in range(g0, g1):
-                oper, amount = struct.unpack_from('<HH', self.pgen[g])
+            gens = [struct.unpack_from('<HH', self.pgen[g]) for g in range(g0, g1)]
+            is_global = not gens or gens[-1][0] != GEN_INSTRUMENT
+            if is_global and b == bag_start:
+                preset_global_mods = list(self.pmod[m0:m1])
+            elif not is_global and bake:
+                gens = bake_filter_mods(gens, preset_global_mods + list(self.pmod[m0:m1]), preset_level=True)
+            for oper, amount in gens:
                 if oper == GEN_INSTRUMENT:
                     amount = use_instrument(amount)
                 new_pgen.append(struct.pack('<HH', oper, amount))
@@ -207,7 +295,7 @@ def main():
             print(f'Aviso: falta el preset {bank}:{prog}', file=sys.stderr)
             return
         index, name = by_key[(bank, prog)]
-        data = sf.extract(index)
+        data = sf.extract(index, bake=(bank, prog) in BAKE_PRESETS)
         fname = f'{bank:03d}-{prog:03d}{ext}'
         with open(os.path.join(out_dir, fname), 'wb') as fh:
             fh.write(data)
