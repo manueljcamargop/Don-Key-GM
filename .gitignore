@@ -1,0 +1,11 @@
+build/
+build-*/
+dist/
+soundfont-src/*.sf2
+soundfont-src/*.sf3
+.DS_Store
+._*
+.vscode/
+.idea/
+Resources/Sounds/*.sf3
+demo-render.wav

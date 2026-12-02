@@ -1,0 +1,111 @@
+# Compila Don-Key GM en macOS (universal), Windows x64 (/MT) y Linux x64, ejecuta las
+# pruebas y pluginval (nivel 10) y deja como artefactos el .vst3 de cada sistema,
+# el instalador .exe de Windows y el .deb de Linux.
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: macOS
+            tests: ./build/DonKeyGMTests_artefacts/Release/DonKeyGMTests
+            pluginval_zip: pluginval_macOS.zip
+            pluginval: ./pluginval.app/Contents/MacOS/pluginval
+          - os: windows-2022
+            name: Windows-x64
+            tests: ./build/DonKeyGMTests_artefacts/Release/DonKeyGMTests.exe
+            pluginval_zip: pluginval_Windows.zip
+            pluginval: ./pluginval.exe
+          - os: ubuntu-22.04
+            name: Linux-x64
+            tests: ./build/DonKeyGMTests_artefacts/Release/DonKeyGMTests
+            pluginval_zip: pluginval_Linux.zip
+            pluginval: xvfb-run -a ./pluginval
+
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.name }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Dependencias (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build pkg-config dpkg-dev xvfb \
+            libasound2-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev \
+            libfreetype-dev libfontconfig1-dev libgl1-mesa-dev
+
+      - name: Sonidos (MuseScore_General, MIT)
+        shell: bash
+        run: tools/fetch-sounds.sh
+
+      - name: Configurar
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cmake -B build -G "Visual Studio 17 2022" -A x64
+          else
+            cmake -B build -DCMAKE_BUILD_TYPE=Release
+          fi
+
+      - name: Compilar
+        shell: bash
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Pruebas
+        shell: bash
+        run: ${{ matrix.tests }}
+
+      - name: pluginval (nivel 10)
+        shell: bash
+        run: |
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o pv.zip "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/${{ matrix.pluginval_zip }}"
+          unzip -oq pv.zip
+          ${{ matrix.pluginval }} --strictness-level 10 --skip-gui-tests --timeout-ms 600000 \
+            --validate "build/DonKeyGM_artefacts/Release/VST3/Don-Key GM.vst3"
+
+      - name: Artefacto VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: Don-Key-GM-${{ matrix.name }}-VST3
+          path: build/DonKeyGM_artefacts/Release/VST3/
+
+      - name: Instalador .exe (Inno Setup)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          VERSION=$(sed -nE 's/^project\(DonKeyGM VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          if [ ! -f "$ISCC" ]; then choco install innosetup -y --no-progress; fi
+          "$ISCC" //Q "//DAppVersion=$VERSION" \
+            "//DSourceDir=$GITHUB_WORKSPACE\\build\\DonKeyGM_artefacts\\Release\\VST3" \
+            "//DOutputDir=$GITHUB_WORKSPACE\\dist" \
+            installer/DonKeyGM.iss
+          ls -l dist
+
+      - name: Paquete .deb
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p build-linux && ln -sfn ../build/DonKeyGM_artefacts build-linux/DonKeyGM_artefacts
+          tools/make-deb.sh
+          dpkg-deb --info dist/don-key-gm_*_amd64.deb
+
+      - name: Artefacto instalador
+        if: runner.os != 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Don-Key-GM-${{ matrix.name }}-Instalador
+          path: |
+            dist/*.exe
+            dist/*.deb

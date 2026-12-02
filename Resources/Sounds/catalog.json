@@ -1,0 +1,906 @@
+{
+ "source": "MuseScore_General.sf3",
+ "families": [
+  {
+   "name": "Pianos",
+   "sounds": [
+    {
+     "name": "Grand Piano",
+     "bank": 0,
+     "program": 0,
+     "file": "000-000.sf3"
+    },
+    {
+     "name": "Bright Grand Piano",
+     "bank": 0,
+     "program": 1,
+     "file": "000-001.sf3"
+    },
+    {
+     "name": "Electric Grand",
+     "bank": 0,
+     "program": 2,
+     "file": "000-002.sf3"
+    },
+    {
+     "name": "Honky-Tonk Piano",
+     "bank": 0,
+     "program": 3,
+     "file": "000-003.sf3"
+    },
+    {
+     "name": "Tine Electric Piano",
+     "bank": 0,
+     "program": 4,
+     "file": "000-004.sf3"
+    },
+    {
+     "name": "FM Electric Piano",
+     "bank": 0,
+     "program": 5,
+     "file": "000-005.sf3"
+    },
+    {
+     "name": "Harpsichord",
+     "bank": 0,
+     "program": 6,
+     "file": "000-006.sf3"
+    },
+    {
+     "name": "Clavinet",
+     "bank": 0,
+     "program": 7,
+     "file": "000-007.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Percusión cromática",
+   "sounds": [
+    {
+     "name": "Celesta",
+     "bank": 0,
+     "program": 8,
+     "file": "000-008.sf3"
+    },
+    {
+     "name": "Glockenspiel",
+     "bank": 0,
+     "program": 9,
+     "file": "000-009.sf3"
+    },
+    {
+     "name": "Music Box",
+     "bank": 0,
+     "program": 10,
+     "file": "000-010.sf3"
+    },
+    {
+     "name": "Vibraphone",
+     "bank": 0,
+     "program": 11,
+     "file": "000-011.sf3"
+    },
+    {
+     "name": "Marimba",
+     "bank": 0,
+     "program": 12,
+     "file": "000-012.sf3"
+    },
+    {
+     "name": "Xylophone",
+     "bank": 0,
+     "program": 13,
+     "file": "000-013.sf3"
+    },
+    {
+     "name": "Tubular Bells",
+     "bank": 0,
+     "program": 14,
+     "file": "000-014.sf3"
+    },
+    {
+     "name": "Dulcimer",
+     "bank": 0,
+     "program": 15,
+     "file": "000-015.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Órganos",
+   "sounds": [
+    {
+     "name": "Drawbar Organ",
+     "bank": 0,
+     "program": 16,
+     "file": "000-016.sf3"
+    },
+    {
+     "name": "Percussive Organ",
+     "bank": 0,
+     "program": 17,
+     "file": "000-017.sf3"
+    },
+    {
+     "name": "Rock Organ",
+     "bank": 0,
+     "program": 18,
+     "file": "000-018.sf3"
+    },
+    {
+     "name": "Church Organ",
+     "bank": 0,
+     "program": 19,
+     "file": "000-019.sf3"
+    },
+    {
+     "name": "Reed Organ",
+     "bank": 0,
+     "program": 20,
+     "file": "000-020.sf3"
+    },
+    {
+     "name": "Accordion",
+     "bank": 0,
+     "program": 21,
+     "file": "000-021.sf3"
+    },
+    {
+     "name": "Harmonica",
+     "bank": 0,
+     "program": 22,
+     "file": "000-022.sf3"
+    },
+    {
+     "name": "Bandoneon",
+     "bank": 0,
+     "program": 23,
+     "file": "000-023.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Guitarras",
+   "sounds": [
+    {
+     "name": "Nylon String Guitar",
+     "bank": 0,
+     "program": 24,
+     "file": "000-024.sf3"
+    },
+    {
+     "name": "Steel String Guitar",
+     "bank": 0,
+     "program": 25,
+     "file": "000-025.sf3"
+    },
+    {
+     "name": "Jazz Guitar",
+     "bank": 0,
+     "program": 26,
+     "file": "000-026.sf3"
+    },
+    {
+     "name": "Clean Guitar",
+     "bank": 0,
+     "program": 27,
+     "file": "000-027.sf3"
+    },
+    {
+     "name": "Palm Muted Guitar",
+     "bank": 0,
+     "program": 28,
+     "file": "000-028.sf3"
+    },
+    {
+     "name": "Overdrive Guitar",
+     "bank": 0,
+     "program": 29,
+     "file": "000-029.sf3"
+    },
+    {
+     "name": "Distortion Guitar",
+     "bank": 0,
+     "program": 30,
+     "file": "000-030.sf3"
+    },
+    {
+     "name": "Guitar Harmonics",
+     "bank": 0,
+     "program": 31,
+     "file": "000-031.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Bajos",
+   "sounds": [
+    {
+     "name": "Acoustic Bass",
+     "bank": 0,
+     "program": 32,
+     "file": "000-032.sf3"
+    },
+    {
+     "name": "Fingered Bass",
+     "bank": 0,
+     "program": 33,
+     "file": "000-033.sf3"
+    },
+    {
+     "name": "Picked Bass",
+     "bank": 0,
+     "program": 34,
+     "file": "000-034.sf3"
+    },
+    {
+     "name": "Fretless Bass",
+     "bank": 0,
+     "program": 35,
+     "file": "000-035.sf3"
+    },
+    {
+     "name": "Slap Bass",
+     "bank": 0,
+     "program": 36,
+     "file": "000-036.sf3"
+    },
+    {
+     "name": "Pop Bass",
+     "bank": 0,
+     "program": 37,
+     "file": "000-037.sf3"
+    },
+    {
+     "name": "Synth Bass 1",
+     "bank": 0,
+     "program": 38,
+     "file": "000-038.sf3"
+    },
+    {
+     "name": "Synth Bass 2",
+     "bank": 0,
+     "program": 39,
+     "file": "000-039.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Cuerdas",
+   "sounds": [
+    {
+     "name": "Violin",
+     "bank": 0,
+     "program": 40,
+     "file": "000-040.sf3"
+    },
+    {
+     "name": "Viola",
+     "bank": 0,
+     "program": 41,
+     "file": "000-041.sf3"
+    },
+    {
+     "name": "Cello",
+     "bank": 0,
+     "program": 42,
+     "file": "000-042.sf3"
+    },
+    {
+     "name": "Contrabass",
+     "bank": 0,
+     "program": 43,
+     "file": "000-043.sf3"
+    },
+    {
+     "name": "Strings Tremolo",
+     "bank": 0,
+     "program": 44,
+     "file": "000-044.sf3"
+    },
+    {
+     "name": "Strings Pizzicato",
+     "bank": 0,
+     "program": 45,
+     "file": "000-045.sf3"
+    },
+    {
+     "name": "Harp",
+     "bank": 0,
+     "program": 46,
+     "file": "000-046.sf3"
+    },
+    {
+     "name": "Timpani",
+     "bank": 0,
+     "program": 47,
+     "file": "000-047.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Ensambles",
+   "sounds": [
+    {
+     "name": "Strings Fast",
+     "bank": 0,
+     "program": 48,
+     "file": "000-048.sf3"
+    },
+    {
+     "name": "Strings Slow",
+     "bank": 0,
+     "program": 49,
+     "file": "000-049.sf3"
+    },
+    {
+     "name": "Synth Strings 1",
+     "bank": 0,
+     "program": 50,
+     "file": "000-050.sf3"
+    },
+    {
+     "name": "Synth Strings 2",
+     "bank": 0,
+     "program": 51,
+     "file": "000-051.sf3"
+    },
+    {
+     "name": "Choir Aahs",
+     "bank": 0,
+     "program": 52,
+     "file": "000-052.sf3"
+    },
+    {
+     "name": "Voice Oohs",
+     "bank": 0,
+     "program": 53,
+     "file": "000-053.sf3"
+    },
+    {
+     "name": "Synth Voice",
+     "bank": 0,
+     "program": 54,
+     "file": "000-054.sf3"
+    },
+    {
+     "name": "Orchestra Hit",
+     "bank": 0,
+     "program": 55,
+     "file": "000-055.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Metales",
+   "sounds": [
+    {
+     "name": "Trumpet",
+     "bank": 0,
+     "program": 56,
+     "file": "000-056.sf3"
+    },
+    {
+     "name": "Trombone",
+     "bank": 0,
+     "program": 57,
+     "file": "000-057.sf3"
+    },
+    {
+     "name": "Tuba",
+     "bank": 0,
+     "program": 58,
+     "file": "000-058.sf3"
+    },
+    {
+     "name": "Harmon Mute Trumpet",
+     "bank": 0,
+     "program": 59,
+     "file": "000-059.sf3"
+    },
+    {
+     "name": "French Horns",
+     "bank": 0,
+     "program": 60,
+     "file": "000-060.sf3"
+    },
+    {
+     "name": "Brass Section",
+     "bank": 0,
+     "program": 61,
+     "file": "000-061.sf3"
+    },
+    {
+     "name": "Synth Brass 1",
+     "bank": 0,
+     "program": 62,
+     "file": "000-062.sf3"
+    },
+    {
+     "name": "Synth Brass 2",
+     "bank": 0,
+     "program": 63,
+     "file": "000-063.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Lengüetas",
+   "sounds": [
+    {
+     "name": "Soprano Sax",
+     "bank": 0,
+     "program": 64,
+     "file": "000-064.sf3"
+    },
+    {
+     "name": "Alto Sax",
+     "bank": 0,
+     "program": 65,
+     "file": "000-065.sf3"
+    },
+    {
+     "name": "Tenor Sax",
+     "bank": 0,
+     "program": 66,
+     "file": "000-066.sf3"
+    },
+    {
+     "name": "Baritone Sax",
+     "bank": 0,
+     "program": 67,
+     "file": "000-067.sf3"
+    },
+    {
+     "name": "Oboe",
+     "bank": 0,
+     "program": 68,
+     "file": "000-068.sf3"
+    },
+    {
+     "name": "English Horn",
+     "bank": 0,
+     "program": 69,
+     "file": "000-069.sf3"
+    },
+    {
+     "name": "Bassoon",
+     "bank": 0,
+     "program": 70,
+     "file": "000-070.sf3"
+    },
+    {
+     "name": "Clarinet",
+     "bank": 0,
+     "program": 71,
+     "file": "000-071.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Flautas y vientos",
+   "sounds": [
+    {
+     "name": "Piccolo",
+     "bank": 0,
+     "program": 72,
+     "file": "000-072.sf3"
+    },
+    {
+     "name": "Flute",
+     "bank": 0,
+     "program": 73,
+     "file": "000-073.sf3"
+    },
+    {
+     "name": "Recorder",
+     "bank": 0,
+     "program": 74,
+     "file": "000-074.sf3"
+    },
+    {
+     "name": "Pan Flute",
+     "bank": 0,
+     "program": 75,
+     "file": "000-075.sf3"
+    },
+    {
+     "name": "Bottle Chiff",
+     "bank": 0,
+     "program": 76,
+     "file": "000-076.sf3"
+    },
+    {
+     "name": "Shakuhachi",
+     "bank": 0,
+     "program": 77,
+     "file": "000-077.sf3"
+    },
+    {
+     "name": "Whistle",
+     "bank": 0,
+     "program": 78,
+     "file": "000-078.sf3"
+    },
+    {
+     "name": "Ocarina",
+     "bank": 0,
+     "program": 79,
+     "file": "000-079.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Synth Lead",
+   "sounds": [
+    {
+     "name": "Square Lead",
+     "bank": 0,
+     "program": 80,
+     "file": "000-080.sf3"
+    },
+    {
+     "name": "Saw Lead",
+     "bank": 0,
+     "program": 81,
+     "file": "000-081.sf3"
+    },
+    {
+     "name": "Calliope Lead",
+     "bank": 0,
+     "program": 82,
+     "file": "000-082.sf3"
+    },
+    {
+     "name": "Chiffer Lead",
+     "bank": 0,
+     "program": 83,
+     "file": "000-083.sf3"
+    },
+    {
+     "name": "Charang",
+     "bank": 0,
+     "program": 84,
+     "file": "000-084.sf3"
+    },
+    {
+     "name": "Solo Vox",
+     "bank": 0,
+     "program": 85,
+     "file": "000-085.sf3"
+    },
+    {
+     "name": "5th Saw Wave",
+     "bank": 0,
+     "program": 86,
+     "file": "000-086.sf3"
+    },
+    {
+     "name": "Bass & Lead",
+     "bank": 0,
+     "program": 87,
+     "file": "000-087.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Synth Pad",
+   "sounds": [
+    {
+     "name": "Fantasia",
+     "bank": 0,
+     "program": 88,
+     "file": "000-088.sf3"
+    },
+    {
+     "name": "Warm Pad",
+     "bank": 0,
+     "program": 89,
+     "file": "000-089.sf3"
+    },
+    {
+     "name": "Polysynth",
+     "bank": 0,
+     "program": 90,
+     "file": "000-090.sf3"
+    },
+    {
+     "name": "Space Voice",
+     "bank": 0,
+     "program": 91,
+     "file": "000-091.sf3"
+    },
+    {
+     "name": "Bowed Glass",
+     "bank": 0,
+     "program": 92,
+     "file": "000-092.sf3"
+    },
+    {
+     "name": "Metal Pad",
+     "bank": 0,
+     "program": 93,
+     "file": "000-093.sf3"
+    },
+    {
+     "name": "Halo Pad",
+     "bank": 0,
+     "program": 94,
+     "file": "000-094.sf3"
+    },
+    {
+     "name": "Sweep Pad",
+     "bank": 0,
+     "program": 95,
+     "file": "000-095.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Synth FX",
+   "sounds": [
+    {
+     "name": "Ice Rain",
+     "bank": 0,
+     "program": 96,
+     "file": "000-096.sf3"
+    },
+    {
+     "name": "Soundtrack",
+     "bank": 0,
+     "program": 97,
+     "file": "000-097.sf3"
+    },
+    {
+     "name": "Crystal",
+     "bank": 0,
+     "program": 98,
+     "file": "000-098.sf3"
+    },
+    {
+     "name": "Atmosphere",
+     "bank": 0,
+     "program": 99,
+     "file": "000-099.sf3"
+    },
+    {
+     "name": "Brightness",
+     "bank": 0,
+     "program": 100,
+     "file": "000-100.sf3"
+    },
+    {
+     "name": "Goblin",
+     "bank": 0,
+     "program": 101,
+     "file": "000-101.sf3"
+    },
+    {
+     "name": "Echo Drops",
+     "bank": 0,
+     "program": 102,
+     "file": "000-102.sf3"
+    },
+    {
+     "name": "Star Theme",
+     "bank": 0,
+     "program": 103,
+     "file": "000-103.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Étnicos",
+   "sounds": [
+    {
+     "name": "Sitar",
+     "bank": 0,
+     "program": 104,
+     "file": "000-104.sf3"
+    },
+    {
+     "name": "Banjo",
+     "bank": 0,
+     "program": 105,
+     "file": "000-105.sf3"
+    },
+    {
+     "name": "Shamisen",
+     "bank": 0,
+     "program": 106,
+     "file": "000-106.sf3"
+    },
+    {
+     "name": "Koto",
+     "bank": 0,
+     "program": 107,
+     "file": "000-107.sf3"
+    },
+    {
+     "name": "Kalimba",
+     "bank": 0,
+     "program": 108,
+     "file": "000-108.sf3"
+    },
+    {
+     "name": "Bagpipe",
+     "bank": 0,
+     "program": 109,
+     "file": "000-109.sf3"
+    },
+    {
+     "name": "Fiddle",
+     "bank": 0,
+     "program": 110,
+     "file": "000-110.sf3"
+    },
+    {
+     "name": "Shenai",
+     "bank": 0,
+     "program": 111,
+     "file": "000-111.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Percusivos",
+   "sounds": [
+    {
+     "name": "Tinker Bell",
+     "bank": 0,
+     "program": 112,
+     "file": "000-112.sf3"
+    },
+    {
+     "name": "Agogo",
+     "bank": 0,
+     "program": 113,
+     "file": "000-113.sf3"
+    },
+    {
+     "name": "Steel Drums",
+     "bank": 0,
+     "program": 114,
+     "file": "000-114.sf3"
+    },
+    {
+     "name": "Woodblock",
+     "bank": 0,
+     "program": 115,
+     "file": "000-115.sf3"
+    },
+    {
+     "name": "Taiko Drum",
+     "bank": 0,
+     "program": 116,
+     "file": "000-116.sf3"
+    },
+    {
+     "name": "Melodic Tom",
+     "bank": 0,
+     "program": 117,
+     "file": "000-117.sf3"
+    },
+    {
+     "name": "Synth Drum",
+     "bank": 0,
+     "program": 118,
+     "file": "000-118.sf3"
+    },
+    {
+     "name": "Reverse Cymbal",
+     "bank": 0,
+     "program": 119,
+     "file": "000-119.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Efectos de sonido",
+   "sounds": [
+    {
+     "name": "Fret Noise",
+     "bank": 0,
+     "program": 120,
+     "file": "000-120.sf3"
+    },
+    {
+     "name": "Breath Noise",
+     "bank": 0,
+     "program": 121,
+     "file": "000-121.sf3"
+    },
+    {
+     "name": "Sea Shore",
+     "bank": 0,
+     "program": 122,
+     "file": "000-122.sf3"
+    },
+    {
+     "name": "Bird Tweet",
+     "bank": 0,
+     "program": 123,
+     "file": "000-123.sf3"
+    },
+    {
+     "name": "Telephone",
+     "bank": 0,
+     "program": 124,
+     "file": "000-124.sf3"
+    },
+    {
+     "name": "Helicopter",
+     "bank": 0,
+     "program": 125,
+     "file": "000-125.sf3"
+    },
+    {
+     "name": "Applause",
+     "bank": 0,
+     "program": 126,
+     "file": "000-126.sf3"
+    },
+    {
+     "name": "Gun Shot",
+     "bank": 0,
+     "program": 127,
+     "file": "000-127.sf3"
+    }
+   ]
+  },
+  {
+   "name": "Baterías",
+   "sounds": [
+    {
+     "name": "Standard",
+     "bank": 128,
+     "program": 0,
+     "file": "128-000.sf3"
+    },
+    {
+     "name": "Room",
+     "bank": 128,
+     "program": 8,
+     "file": "128-008.sf3"
+    },
+    {
+     "name": "Power",
+     "bank": 128,
+     "program": 16,
+     "file": "128-016.sf3"
+    },
+    {
+     "name": "Electronic",
+     "bank": 128,
+     "program": 24,
+     "file": "128-024.sf3"
+    },
+    {
+     "name": "TR-808",
+     "bank": 128,
+     "program": 25,
+     "file": "128-025.sf3"
+    },
+    {
+     "name": "Jazz",
+     "bank": 128,
+     "program": 32,
+     "file": "128-032.sf3"
+    },
+    {
+     "name": "Brush",
+     "bank": 128,
+     "program": 40,
+     "file": "128-040.sf3"
+    },
+    {
+     "name": "Orchestra Kit",
+     "bank": 128,
+     "program": 48,
+     "file": "128-048.sf3"
+    }
+   ]
+  }
+ ]
+}
