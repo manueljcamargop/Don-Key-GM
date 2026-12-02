@@ -12,7 +12,7 @@ endif()
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 # ÚNICO lugar donde se define la versión de Don-Key GM.
-project(DonKeyGM VERSION 0.1.0 LANGUAGES C CXX)
+project(DonKeyGM VERSION 0.1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -82,6 +82,10 @@ target_link_libraries(DonKeyGM
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
+
+# Si cambian los sonidos, se vuelve a enlazar el plugin para que se copien de nuevo.
+file(GLOB DKGM_SOUND_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Sounds/*.sf3")
+set_property(TARGET DonKeyGM_VST3 APPEND PROPERTY LINK_DEPENDS ${DKGM_SOUND_FILES})
 
 # Sonidos dentro del bundle (Contents/Resources/Sounds), antes de firmar.
 add_custom_command(TARGET DonKeyGM_VST3 POST_BUILD

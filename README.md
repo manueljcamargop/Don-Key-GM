@@ -26,9 +26,9 @@ Autoría y licencias: [data/CREDITS.txt](data/CREDITS.txt) (también en el botó
 
 | Sistema | Instalador | Carpeta del plugin |
 |---|---|---|
-| macOS 11+ (Apple Silicon e Intel) | `Don-Key GM 0.1.0 (Mac).pkg` | `/Library/Audio/Plug-Ins/VST3/` |
-| Windows 10/11 x64 | `Don-Key GM 0.1.0 (Windows x64) Instalador.exe` | `C:\Program Files\Common Files\VST3\` |
-| Linux x64 (Ubuntu, Mint, Debian) | `sudo apt install ./don-key-gm_0.1.0_amd64.deb` | `/usr/lib/vst3/` |
+| macOS 11+ (Apple Silicon e Intel) | `Don-Key GM 0.1.1 (Mac).pkg` | `/Library/Audio/Plug-Ins/VST3/` |
+| Windows 10/11 x64 | `Don-Key GM 0.1.1 (Windows x64) Instalador.exe` | `C:\Program Files\Common Files\VST3\` |
+| Linux x64 (Ubuntu, Mint, Debian) | `sudo apt install ./don-key-gm_0.1.1_amd64.deb` | `/usr/lib/vst3/` |
 
 También se puede copiar la carpeta `Don-Key GM.vst3` a mano: los sonidos van **dentro** del bundle (`Contents/Resources/Sounds`). Después, vuelve a escanear plugins en el DAW.
 

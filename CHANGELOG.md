@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-02
+
+- Grand Piano y Bright Grand ya no suenan apagados: se fijan sus moduladores de filtro (velocidad → envolvente de filtro), que TinySoundFont ignora. Los demás sonidos no cambian.
+- La compilación vuelve a copiar los sonidos al bundle cuando cambian.
+
 ## 0.1.0 — 2026-12-02
 
 Primera versión.
