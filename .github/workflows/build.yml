@@ -65,7 +65,10 @@ jobs:
 
       - name: Pruebas
         shell: bash
-        run: ${{ matrix.tests }}
+        run: |
+          TEST_BIN=$(find build -type f \( -name "DonKeyGMTests" -o -name "DonKeyGMTests.exe" \) | head -n 1)
+          echo "Running $TEST_BIN"
+          "$TEST_BIN"
 
       - name: pluginval (nivel 10)
         shell: bash

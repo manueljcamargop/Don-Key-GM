@@ -88,12 +88,13 @@ file(GLOB DKGM_SOUND_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Resour
 set_property(TARGET DonKeyGM_VST3 APPEND PROPERTY LINK_DEPENDS ${DKGM_SOUND_FILES})
 
 # Sonidos dentro del bundle (Contents/Resources/Sounds), antes de firmar.
+set(DKGM_RES_DIR "$<TARGET_FILE_DIR:DonKeyGM_VST3>/../Resources")
 add_custom_command(TARGET DonKeyGM_VST3 POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E remove_directory "$<TARGET_BUNDLE_DIR:DonKeyGM_VST3>/Contents/Resources/Sounds"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Sounds" "$<TARGET_BUNDLE_DIR:DonKeyGM_VST3>/Contents/Resources/Sounds"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/licenses" "$<TARGET_BUNDLE_DIR:DonKeyGM_VST3>/Contents/Resources/Licenses"
-    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" "$<TARGET_BUNDLE_DIR:DonKeyGM_VST3>/Contents/Resources/Licenses/LICENSE-AGPLv3.txt"
-    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/data/CREDITS.txt" "$<TARGET_BUNDLE_DIR:DonKeyGM_VST3>/Contents/Resources/Licenses/CREDITS.txt"
+    COMMAND ${CMAKE_COMMAND} -E remove_directory "${DKGM_RES_DIR}/Sounds"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Sounds" "${DKGM_RES_DIR}/Sounds"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/licenses" "${DKGM_RES_DIR}/Licenses"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" "${DKGM_RES_DIR}/Licenses/LICENSE-AGPLv3.txt"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/data/CREDITS.txt" "${DKGM_RES_DIR}/Licenses/CREDITS.txt"
     COMMENT "Copiando sonidos y licencias al bundle"
     VERBATIM)
 
