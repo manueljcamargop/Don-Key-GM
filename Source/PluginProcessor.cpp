@@ -58,6 +58,7 @@ bool DonKeyGMProcessor::isBusesLayoutSupported (const BusesLayout& layouts) cons
 
 void DonKeyGMProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
+    currentSampleRate.store (sampleRate, std::memory_order_relaxed);
     engine.prepare (sampleRate, samplesPerBlock);
     combinedMidi.ensureSize (8192);
     reverb.setSampleRate (sampleRate);
@@ -65,6 +66,10 @@ void DonKeyGMProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     lastReverb = -1.0f;
     gain.reset (sampleRate, 0.03);
     gain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (volumeParam->load(), -48.0f));
+    for (auto& p : peakLevels)
+        p.store (0.0f, std::memory_order_relaxed);
+    for (auto& s : scopeBuffer)
+        s.store (0.0f, std::memory_order_relaxed);
 }
 
 // ============================================================================
@@ -97,6 +102,19 @@ void DonKeyGMProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
         combinedMidi.addEvent (e.velocity > 0.0f ? juce::MidiMessage::noteOn (1, e.note, e.velocity)
                                                  : juce::MidiMessage::noteOff (1, e.note), 0);
     });
+
+    if (! combinedMidi.isEmpty())
+    {
+        for (const auto meta : combinedMidi)
+        {
+            const auto msg = meta.getMessage();
+            if (msg.isNoteOn() || msg.isProgramChange())
+            {
+                midiActivityCount.fetch_add (1, std::memory_order_relaxed);
+                break;
+            }
+        }
+    }
 
     engine.render (buffer, combinedMidi, juce::roundToInt (transposeParam->load()));
 
@@ -136,6 +154,37 @@ void DonKeyGMProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     {
         buffer.applyGain (gain.getTargetValue());
     }
+
+    // Medidores de pico y osciloscopio para la interfaz.
+    const int numCh = buffer.getNumChannels();
+    for (int ch = 0; ch < juce::jmin (2, numCh); ++ch)
+    {
+        const float blkPeak = buffer.getMagnitude (ch, 0, numSamples);
+        float prev = peakLevels[(size_t) ch].load (std::memory_order_relaxed);
+        while (blkPeak > prev && ! peakLevels[(size_t) ch].compare_exchange_weak (prev, blkPeak, std::memory_order_relaxed)) {}
+    }
+    if (numCh == 1)
+    {
+        const float p0 = peakLevels[0].load (std::memory_order_relaxed);
+        peakLevels[1].store (p0, std::memory_order_relaxed);
+    }
+
+    if (numCh > 0)
+    {
+        const float* l = buffer.getReadPointer (0);
+        const float* r = numCh > 1 ? buffer.getReadPointer (1) : l;
+        int wp = scopeWritePos.load (std::memory_order_relaxed);
+        for (int i = 0; i < numSamples; ++i)
+        {
+            if (++scopeDecim >= 4)
+            {
+                scopeDecim = 0;
+                scopeBuffer[(size_t) wp].store (0.5f * (l[i] + r[i]), std::memory_order_relaxed);
+                wp = (wp + 1) % scopeSize;
+            }
+        }
+        scopeWritePos.store (wp, std::memory_order_relaxed);
+    }
 }
 
 // ============================================================================
@@ -162,6 +211,20 @@ juce::var DonKeyGMProcessor::getUiProperty (const juce::Identifier& id, const ju
 void DonKeyGMProcessor::setUiProperty (const juce::Identifier& id, const juce::var& value)
 {
     uiState.setProperty (id, value, nullptr);
+}
+
+float DonKeyGMProcessor::takePeakLevel (int channel) noexcept
+{
+    if (channel < 0 || channel >= 2)
+        return 0.0f;
+    return peakLevels[(size_t) channel].exchange (0.0f, std::memory_order_relaxed);
+}
+
+void DonKeyGMProcessor::readScope (std::array<float, scopeSize>& dest) const noexcept
+{
+    const int wp = scopeWritePos.load (std::memory_order_relaxed);
+    for (int i = 0; i < scopeSize; ++i)
+        dest[(size_t) i] = scopeBuffer[(size_t) ((wp + i) % scopeSize)].load (std::memory_order_relaxed);
 }
 
 // ============================================================================

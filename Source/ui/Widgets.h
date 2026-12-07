@@ -124,6 +124,19 @@ private:
     juce::String title;
 };
 
+/** Medidor vertical de picos por LEDs segmentados con retención de pico (como Don-Key Drums). */
+class LedMeter : public juce::Component
+{
+public:
+    void push (float linearPeak);
+    void paint (juce::Graphics&) override;
+
+private:
+    static constexpr float kMinDb = -48.0f, kMaxDb = 6.0f;
+    float level = -100.0f, hold = -100.0f;
+    int holdFrames = 0;
+};
+
 /** Texto pequeño y atenuado (ayudas como "OSC 2 → OSC 1"). */
 class Caption : public juce::Label
 {

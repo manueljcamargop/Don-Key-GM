@@ -64,6 +64,13 @@ public:
     juce::var getUiProperty (const juce::Identifier& id, const juce::var& fallback) const;
     void setUiProperty (const juce::Identifier& id, const juce::var& value);
 
+    // Telemetría en tiempo real para la interfaz (sin bloqueos).
+    float takePeakLevel (int channel) noexcept;
+    uint32_t getMidiActivityCount() const noexcept { return midiActivityCount.load (std::memory_order_relaxed); }
+    double getCurrentSampleRate() const noexcept { return currentSampleRate.load (std::memory_order_relaxed); }
+    static constexpr int scopeSize = 96;
+    void readScope (std::array<float, scopeSize>& dest) const noexcept;
+
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
@@ -85,6 +92,13 @@ private:
     juce::SmoothedValue<float> gain;
     float lastReverb = -1.0f;
     bool wasPlaying = false;
+
+    std::array<std::atomic<float>, 2> peakLevels {};
+    std::atomic<uint32_t> midiActivityCount { 0 };
+    std::atomic<double> currentSampleRate { 44100.0 };
+    std::array<std::atomic<float>, scopeSize> scopeBuffer {};
+    std::atomic<int> scopeWritePos { 0 };
+    int scopeDecim = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DonKeyGMProcessor)
 };

@@ -14,13 +14,13 @@ namespace mj::text
     inline constexpr auto volumeName    = "Volume";
     inline constexpr auto reverbName    = "Reverb";
     inline constexpr auto transposeName = "Transpose";
-    inline constexpr auto masterVolume  = "Volumen";
+    inline constexpr auto masterVolume  = "MASTER";
     inline constexpr auto reverb        = "Reverb";
     inline constexpr auto transpose     = "Transponer";
 
     // Selector de sonido
-    inline constexpr auto soundSection    = "Sonido";
-    inline constexpr auto settingsSection = "Ajustes";
+    inline constexpr auto soundSection    = "M\xc3\xb3" "dulo de Sonido GM";
+    inline constexpr auto settingsSection = "Ambiente y Tono";
     inline constexpr auto family          = "Familia";
     inline constexpr auto sound           = "Sonido";
     inline constexpr auto prevSoundTip    = "Sonido anterior";
@@ -29,7 +29,10 @@ namespace mj::text
     inline constexpr auto missingFile     = "No se encontr\xc3\xb3 el archivo de este sonido. Reinstala Don-Key GM.";
     inline constexpr auto programPrefix   = "Programa GM ";
     inline constexpr auto drumKitInfo     = "Bater\xc3\xad" "a GM (kit ";
-    inline constexpr auto programChangeHint = "Tambi\xc3\xa9n responde a Program Change MIDI.";
+    inline constexpr auto programChangeHint = "Responde a Program Change MIDI";
+    inline constexpr auto statusReady     = "LISTO";
+    inline constexpr auto statusLoading   = "CARGANDO";
+    inline constexpr auto statusMissing   = "SIN ARCHIVO";
 
     // Teclado
     inline constexpr auto computerKeyboardActive   = "Teclado del computador activo";

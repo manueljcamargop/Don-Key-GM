@@ -43,20 +43,21 @@ juce::Rectangle<int> AboutPanel::cardBounds() const
 
 void AboutPanel::paint (juce::Graphics& g)
 {
-    g.fillAll (juce::Colours::black.withAlpha (0.6f));
+    g.fillAll (juce::Colours::black.withAlpha (0.68f));
 
     const auto card = cardBounds();
     MJLookAndFeel::drawPanel (g, card.toFloat());
 
     // Encabezado igual al de la barra superior: burrito, nombre y autor.
-    auto head = card.reduced (20, 16).removeFromTop (48);
+    auto head = card.reduced (22, 18).removeFromTop (48);
     const auto icon = juce::ImageCache::getFromMemory (DonKeyGMData::donkeyicon256_png, DonKeyGMData::donkeyicon256_pngSize);
+    g.setColour (juce::Colours::white);
     g.drawImage (icon, head.removeFromLeft (44).toFloat(), juce::RectanglePlacement::centred);
     head.removeFromLeft (12);
     g.setColour (colour::textStrong);
     g.setFont (MJLookAndFeel::font (19.0f, true));
     g.drawText (text::productName, head.removeFromTop (26), juce::Justification::bottomLeft, false);
-    g.setColour (colour::textDim);
+    g.setColour (colour::accent);
     g.setFont (MJLookAndFeel::font (12.0f));
     g.drawText (str (text::byAuthor) + juce::String::fromUTF8 ("  \xc2\xb7  v") + JucePlugin_VersionString,
                 head, juce::Justification::topLeft, false);

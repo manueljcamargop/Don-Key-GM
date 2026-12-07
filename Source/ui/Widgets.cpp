@@ -72,11 +72,12 @@ void Knob::updateValueText()
 void Knob::resized()
 {
     auto area = getLocalBounds();
-    const int knobSize = juce::jmin (area.getWidth(), area.getHeight() - size::labelHeight - size::valueHeight);
+    const int knobSize = juce::jmin (area.getWidth(), area.getHeight() - size::labelHeight - size::valueHeight - 4);
     slider.setBounds (area.removeFromTop (knobSize).withSizeKeepingCentre (knobSize + 6, knobSize));
+    area.removeFromTop (2);
+    nameLabel.setBounds (area.removeFromTop (size::labelHeight).expanded (8, 0));
     area.removeFromTop (1);
-    nameLabel.setBounds (area.removeFromTop (size::labelHeight).expanded (6, 0));
-    valueLabel.setBounds (area.removeFromTop (size::valueHeight).expanded (6, 0));
+    valueLabel.setBounds (area.removeFromTop (size::valueHeight).expanded (8, 0));
 }
 
 // ============================================================================
@@ -144,24 +145,33 @@ void FlatButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
     auto r = getLocalBounds().toFloat().reduced (0.5f);
     const bool on = getToggleState();
 
-    juce::Colour bg = colour::control, outline = colour::panelOutline, fg = colour::text;
+    juce::Colour base = colour::control, outline = juce::Colours::white.withAlpha (0.08f), fg = colour::text;
 
     if (style == Style::accent && on)
     {
-        bg = colour::accentDark; outline = colour::accentDark; fg = colour::textStrong;
+        g.setColour (colour::accentGlow.withAlpha (0.35f));
+        g.fillRoundedRectangle (r.expanded (1.0f), size::smallRadius + 1.5f);
+        base = colour::accentDark;
+        outline = colour::accent;
+        fg = colour::accentBright;
     }
     else if (style == Style::record)
     {
-        bg = on ? colour::recordDark : colour::control;
-        outline = on ? colour::record : colour::panelOutline;
+        base = on ? colour::recordDark : colour::control;
+        outline = on ? colour::record : juce::Colours::white.withAlpha (0.08f);
         fg = on ? juce::Colour (0xffffb4b4) : colour::text;
     }
 
-    if (highlighted) bg = bg.brighter (0.08f);
-    if (down)        bg = bg.brighter (0.15f);
-    if (! isEnabled()) fg = colour::textDim.withAlpha (0.5f);
+    if (highlighted) base = base.brighter (0.10f);
+    if (down)        base = base.darker (0.15f);
+    if (! isEnabled()) fg = colour::textDim.withAlpha (0.45f);
 
-    g.setColour (bg);
+    g.setColour (colour::divider);
+    g.fillRoundedRectangle (r.translated (0.0f, 1.0f), size::smallRadius + 1.0f);
+
+    juce::ColourGradient grad (base.brighter (0.12f), r.getX(), r.getY(),
+                               base.darker (0.24f), r.getX(), r.getBottom(), false);
+    g.setGradientFill (grad);
     g.fillRoundedRectangle (r, size::smallRadius + 1.0f);
     g.setColour (outline);
     g.drawRoundedRectangle (r, size::smallRadius + 1.0f, 1.0f);
@@ -175,7 +185,6 @@ void FlatButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
     auto content = r;
     if (style == Style::record)
     {
-        // Punto rojo delante del texto.
         const auto textW = juce::GlyphArrangement::getStringWidth (MJLookAndFeel::font (font::button, true), getButtonText());
         const float total = 8.0f + 6.0f + textW;
         auto row = content.withSizeKeepingCentre (total, content.getHeight());
@@ -354,18 +363,59 @@ int Section::getTitleWidth() const
 
 void Section::paint (juce::Graphics& g)
 {
-    MJLookAndFeel::drawPanel (g, getLocalBounds().toFloat());
-    MJLookAndFeel::drawSectionTitle (g, title, getLocalBounds().reduced (14, 0).removeFromTop (size::sectionHeader + 2));
+    MJLookAndFeel::drawRackPanel (g, getLocalBounds().toFloat(), title);
 }
 
 juce::Rectangle<int> Section::getContentArea() const
 {
-    return getLocalBounds().reduced (12, 8).withTrimmedTop (size::sectionHeader - 4);
+    return getLocalBounds().reduced (12, 8).withTrimmedTop (size::sectionHeader - 2);
 }
 
 juce::Rectangle<int> Section::getHeaderArea() const
 {
-    return getLocalBounds().reduced (12, 0).removeFromTop (size::sectionHeader + 2).withTrimmedLeft (getTitleWidth() + 10);
+    return getLocalBounds().reduced (12, 0).removeFromTop (size::sectionHeader).withTrimmedLeft (getTitleWidth() + 14);
+}
+
+// ============================================================================
+void LedMeter::push (float linearPeak)
+{
+    const float db = juce::Decibels::gainToDecibels (linearPeak, -60.0f);
+    const float newLevel = juce::jmax (db, level - 1.8f);
+    if (db >= hold)
+    {
+        hold = db;
+        holdFrames = 38;
+    }
+    else if (--holdFrames < 0)
+    {
+        hold = juce::jmax (newLevel, hold - 1.2f);
+    }
+    if (std::abs (newLevel - level) > 0.05f || holdFrames == 0 || holdFrames == 37)
+        repaint();
+    level = newLevel;
+}
+
+void LedMeter::paint (juce::Graphics& g)
+{
+    auto r = getLocalBounds().toFloat();
+    g.setColour (colour::divider);
+    g.fillRoundedRectangle (r, 2.5f);
+    r = r.reduced (1.5f);
+
+    const int n = juce::jmax (5, (int) (r.getHeight() / 5.5f));
+    const float segH = r.getHeight() / (float) n;
+    const int holdSeg = juce::roundToInt (juce::jmap (hold, kMinDb, kMaxDb, 0.0f, (float) n) - 0.5f);
+
+    for (int i = 0; i < n; ++i)
+    {
+        const float segDb = juce::jmap ((float) i + 0.5f, 0.0f, (float) n, kMinDb, kMaxDb);
+        const auto c = segDb < -12.0f ? colour::good
+                     : segDb < -3.0f  ? colour::warn
+                                      : colour::ledRed;
+        const bool lit = level >= segDb || (i == holdSeg && hold > kMinDb + 1.0f);
+        g.setColour (lit ? c : c.withAlpha (0.14f).interpolatedWith (juce::Colour (0xff2b231b), 0.4f));
+        g.fillRect (r.getX(), r.getBottom() - (float) (i + 1) * segH + 0.8f, r.getWidth(), juce::jmax (1.5f, segH - 1.4f));
+    }
 }
 
 // ============================================================================

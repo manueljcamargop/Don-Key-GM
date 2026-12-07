@@ -3,74 +3,91 @@
 #include <juce_graphics/juce_graphics.h>
 
 /** Archivo de tema: colores, tipografía y medidas.
-    Identidad visual Don-Key (igual que Don-Key Auto Limiter). Para cambiarla
-    basta con tocar este archivo y MJLookAndFeel. */
+    Identidad visual hardware Don-Key (alineada con Don-Key Drums, Bass y Piano):
+    chasis carbón metálico, laterales de madera cálida y acentos ámbar/dorado. */
 namespace mj::theme
 {
 namespace colour
 {
-    // Paleta Don-Key "Studio Graphite" (la misma de Don-Key Auto Limiter y Binaural 3D):
-    // grises neutros, azul Logic para selección, verde Logic para medidores.
-    inline const juce::Colour background   { 0xff1e1e1e };   // ventana
-    inline const juce::Colour headerBg     { 0xff262626 };   // barra superior
-    inline const juce::Colour divider      { 0xff151515 };
-    inline const juce::Colour panel        { 0xff2a2a2a };   // tarjetas
-    inline const juce::Colour panelOutline { 0xff3a3a3a };
-    inline const juce::Colour inset        { 0xff181818 };   // displays, campos, segmentados
-    inline const juce::Colour control      { 0xff333333 };   // botones
-    inline const juce::Colour controlHover { 0xff3d3d3d };
-    inline const juce::Colour textStrong   { 0xffededed };
-    inline const juce::Colour text         { 0xffd2d2d2 };
-    inline const juce::Colour textDim      { 0xff8b8b8b };
-    inline const juce::Colour accent       { 0xff2f8fe8 };   // arcos de perillas, trazos, interruptores
-    inline const juce::Colour accentBright { 0xff5aaaf0 };   // texto destacado y teclas iluminadas
-    inline const juce::Colour accentDark   { 0xff0067b5 };   // azul Logic: botones y selección
-    inline const juce::Colour knobTrack    { 0xff383838 };
-    inline const juce::Colour knobBody     { 0xff363636 };
-    inline const juce::Colour detent       { 0xff8b8b8b };
-    inline const juce::Colour record       { 0xffe0565b };
-    inline const juce::Colour recordDark   { 0xff4a2326 };
-    inline const juce::Colour good         { 0xff3bc14a };   // verde Logic (medidores)
-    inline const juce::Colour warn         { 0xffe0a030 };
-    inline const juce::Colour whiteKey     { 0xffe9e9e9 };
-    inline const juce::Colour whiteKeyEdge { 0xffc4c4c4 };
-    inline const juce::Colour blackKey     { 0xff161616 };
+    // Chasis y paneles metálicos oscuros
+    inline const juce::Colour background   { 0xff121317 };   // fondo principal del chasis
+    inline const juce::Colour headerBg     { 0xff1c1e24 };   // barra superior
+    inline const juce::Colour headerTop    { 0xff282b33 };
+    inline const juce::Colour headerBot    { 0xff14161a };
+    inline const juce::Colour divider      { 0xff07080a };
+    inline const juce::Colour panel        { 0xff1b1d23 };   // tarjetas / racks
+    inline const juce::Colour panelHi      { 0xff252830 };
+    inline const juce::Colour panelOutline { 0xff32353f };
+    inline const juce::Colour inset        { 0xff0d0e12 };   // pantalla OLED, campos hundidos
+    inline const juce::Colour control      { 0xff292c34 };   // botones
+    inline const juce::Colour controlHover { 0xff343842 };
+
+    // Madera cálida de estudio (laterales del chasis y bloques del teclado)
+    inline const juce::Colour woodLight    { 0xff7a4726 };
+    inline const juce::Colour woodMid      { 0xff4c2914 };
+    inline const juce::Colour woodDark     { 0xff2b150a };
+    inline const juce::Colour woodEdge     { 0xff160a04 };
+
+    // Tipografía
+    inline const juce::Colour textStrong   { 0xfff2eee6 };
+    inline const juce::Colour text         { 0xffd6d1c7 };
+    inline const juce::Colour textDim      { 0xff8b867d };
+
+    // Acento hardware Ámbar / Dorado (arcos, LEDs, selección)
+    inline const juce::Colour accent       { 0xffe89d3c };
+    inline const juce::Colour accentBright { 0xffffc46b };
+    inline const juce::Colour accentGlow   { 0x55ff9933 };
+    inline const juce::Colour accentDark   { 0xff6e4314 };
+    inline const juce::Colour knobTrack    { 0xff0c0d10 };
+    inline const juce::Colour knobBody     { 0xff2c2f37 };
+    inline const juce::Colour detent       { 0xff9a958c };
+
+    // Estados y medidores LED
+    inline const juce::Colour record       { 0xffe8564a };
+    inline const juce::Colour recordDark   { 0xff4a201d };
+    inline const juce::Colour good         { 0xff4cc46a };
+    inline const juce::Colour warn         { 0xffe8b04a };
+    inline const juce::Colour ledRed       { 0xffe8503c };
+
+    // Teclado realista (fieltro carmesí + marfil cálido + ébano)
+    inline const juce::Colour feltRed      { 0xff6e1819 };
+    inline const juce::Colour whiteKeyTop  { 0xfff7f3ea };
+    inline const juce::Colour whiteKeyBot  { 0xffe2dbcc };
+    inline const juce::Colour whiteKeyLip  { 0xffc6bda6 };
+    inline const juce::Colour whiteKey     { 0xffeae4d7 };
+    inline const juce::Colour whiteKeyEdge { 0xff2a2621 };
+    inline const juce::Colour blackKeyTop  { 0xff2c2a27 };
+    inline const juce::Colour blackKey     { 0xff11100f };
 }
 
 namespace font
 {
-    inline constexpr float title        = 21.0f;
-    inline constexpr float version      = 12.0f;
-    inline constexpr float sectionTitle = 10.5f;
-    inline constexpr float sectionKerning = 0.06f;
-    inline constexpr float label        = 11.5f;
-    inline constexpr float value        = 10.5f;
-    inline constexpr float button       = 12.0f;
-    inline constexpr float segment      = 11.0f;
-    inline constexpr float small        = 10.5f;
+    inline constexpr float title          = 20.5f;
+    inline constexpr float version        = 11.5f;
+    inline constexpr float sectionTitle   = 10.5f;
+    inline constexpr float sectionKerning = 0.08f;
+    inline constexpr float label          = 11.5f;
+    inline constexpr float value          = 10.5f;
+    inline constexpr float button         = 12.0f;
+    inline constexpr float segment        = 11.0f;
+    inline constexpr float small          = 10.5f;
 }
 
 namespace size
 {
-    // Medidas a escala 100 %. La interfaz completa se escala con un transform.
-    inline constexpr int baseWidth      = 1000;
+    inline constexpr int woodCheek      = 16;
     inline constexpr int margin         = 12;
-    inline constexpr int gap            = 8;
-    inline constexpr int headerHeight   = 52;
-    inline constexpr int row1Height     = 142;
-    inline constexpr int row2Height     = 152;
-    inline constexpr int row3Height     = 156;
-    inline constexpr int fxHeight       = 146;
-    inline constexpr int recorderHeight = 140;
-    inline constexpr int keyboardHeight = 118;
+    inline constexpr int gap            = 10;
+    inline constexpr int headerHeight   = 64;
+    inline constexpr int footerHeight   = 24;
+    inline constexpr int keyboardHeight = 148;
 
     inline constexpr int sectionHeader  = 28;
-    inline constexpr int knob           = 34;
+    inline constexpr int knob           = 44;
     inline constexpr int labelHeight    = 14;
-    inline constexpr int valueHeight    = 13;
-    inline constexpr int knobBlock      = knob + labelHeight + valueHeight + 2;
+    inline constexpr int valueHeight    = 14;
     inline constexpr int segmentHeight  = 22;
     inline constexpr float cornerRadius = 6.0f;
-    inline constexpr float smallRadius  = 5.0f;
+    inline constexpr float smallRadius  = 4.5f;
 }
 } // namespace mj::theme

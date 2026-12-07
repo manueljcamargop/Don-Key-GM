@@ -54,7 +54,9 @@ int PianoKeyboard::numWhiteKeys() const noexcept
 
 juce::Rectangle<float> PianoKeyboard::keyBounds (int note) const
 {
-    const auto area = getLocalBounds().toFloat();
+    constexpr float cheekW = 14.0f;
+    constexpr float feltH  = 6.0f;
+    const auto area = getLocalBounds().toFloat().withTrimmedLeft (cheekW).withTrimmedRight (cheekW).withTrimmedTop (feltH);
     const float whiteW = area.getWidth() / (float) numWhiteKeys();
 
     int whiteIndex = 0;
@@ -65,8 +67,8 @@ juce::Rectangle<float> PianoKeyboard::keyBounds (int note) const
     if (! isBlack (note))
         return { area.getX() + (float) whiteIndex * whiteW, area.getY(), whiteW, area.getHeight() };
 
-    const float blackW = whiteW * 0.62f;
-    return { area.getX() + (float) whiteIndex * whiteW - blackW * 0.5f, area.getY(), blackW, area.getHeight() * 0.6f };
+    const float blackW = whiteW * 0.60f;
+    return { area.getX() + (float) whiteIndex * whiteW - blackW * 0.5f, area.getY(), blackW, area.getHeight() * 0.61f };
 }
 
 int PianoKeyboard::noteAt (juce::Point<float> p, float& velocity) const
@@ -145,50 +147,101 @@ void PianoKeyboard::timerCallback()
 
 void PianoKeyboard::paint (juce::Graphics& g)
 {
-    const auto litTop = colour::accentBright, litBottom = colour::accent;
+    constexpr float cheekW = 14.0f;
+    constexpr float feltH  = 6.0f;
+    const auto bounds = getLocalBounds().toFloat();
+    const auto keysArea = bounds.withTrimmedLeft (cheekW).withTrimmedRight (cheekW).withTrimmedTop (feltH);
 
-    // Teclas blancas.
+    // Bloques laterales de caoba oscura (como en Don-Key Piano).
+    const juce::Rectangle<float> leftCheek  (bounds.getX(), bounds.getY(), cheekW, bounds.getHeight());
+    const juce::Rectangle<float> rightCheek (keysArea.getRight(), bounds.getY(), cheekW, bounds.getHeight());
+    for (const auto& c : { leftCheek, rightCheek })
+    {
+        juce::ColourGradient cg (colour::woodMid.darker (0.45f), c.getX(), c.getY(),
+                                 colour::woodEdge, c.getX(), c.getBottom(), false);
+        g.setGradientFill (cg);
+        g.fillRoundedRectangle (c, 2.0f);
+    }
+
+    // Tira de fieltro carmesí sobre las teclas.
+    const juce::Rectangle<float> felt (keysArea.getX(), bounds.getY(), keysArea.getWidth(), feltH);
+    g.setColour (colour::feltRed);
+    g.fillRect (felt);
+    g.setColour (juce::Colours::black.withAlpha (0.6f));
+    g.drawLine (felt.getX(), felt.getBottom(), felt.getRight(), felt.getBottom(), 1.2f);
+
+    // Teclas blancas (marfil cálido con bisel frontal y brillo ámbar al pulsar).
     for (int n = firstNote; n <= getLastNote(); ++n)
     {
         if (isBlack (n))
             continue;
-        auto r = keyBounds (n).reduced (1.0f, 0.0f);
-        if (lit[(size_t) n])
-            g.setGradientFill (juce::ColourGradient (litTop, r.getX(), r.getY(), litBottom, r.getX(), r.getBottom(), false));
-        else
-            g.setColour (colour::whiteKey);
-        g.fillRoundedRectangle (r, 3.0f);
+        auto r = keyBounds (n);
+        r.setWidth (r.getWidth() - 0.7f);
+        const bool down = lit[(size_t) n];
 
-        auto bottom = r.reduced (2.0f, 4.0f);
+        juce::ColourGradient wg (down ? colour::accentBright : colour::whiteKeyTop, r.getX(), r.getY(),
+                                 down ? colour::accent       : colour::whiteKeyBot, r.getX(), r.getBottom(), false);
+        g.setGradientFill (wg);
+        g.fillRoundedRectangle (r, 2.0f);
+
+        const float lipH = down ? 2.5f : 5.0f;
+        g.setColour (down ? colour::accentDark : colour::whiteKeyLip);
+        g.fillRect (r.getX(), r.getBottom() - lipH, r.getWidth(), lipH);
+
+        g.setColour (colour::whiteKeyEdge.withAlpha (0.75f));
+        g.drawRect (r, 0.7f);
+
+        auto bottom = r.reduced (2.0f, 5.0f);
         if (n % 12 == 0)
         {
-            g.setColour (lit[(size_t) n] ? juce::Colours::white : juce::Colour (0xff6b7280));
-            g.setFont (MJLookAndFeel::font (font::small, true));
-            g.drawText (noteName (n), bottom.removeFromBottom (14.0f), juce::Justification::centred, false);
+            g.setColour (down ? colour::divider : juce::Colour (0xff787062));
+            g.setFont (MJLookAndFeel::font (font::small - 0.5f, true));
+            g.drawText (noteName (n), bottom.removeFromBottom (13.0f), juce::Justification::centred, false);
         }
         if (showKeyLabels && keyLabels[(size_t) n].isNotEmpty())
         {
-            auto box = bottom.removeFromBottom (17.0f).withSizeKeepingCentre (15.0f, 15.0f);
-            g.setColour (juce::Colour (0xff4b5563));
+            auto box = bottom.removeFromBottom (16.0f).withSizeKeepingCentre (15.0f, 15.0f);
+            g.setColour (down ? colour::divider.withAlpha (0.8f) : juce::Colour (0xff5c5448));
             g.drawRoundedRectangle (box, 3.0f, 1.0f);
-            g.setFont (MJLookAndFeel::font (font::small, true));
+            g.setFont (MJLookAndFeel::font (font::small - 0.5f, true));
             g.drawText (keyLabels[(size_t) n], box, juce::Justification::centred, false);
         }
     }
 
-    // Teclas negras.
+    // Sombra superior del teclado bajo el fieltro.
+    juce::ColourGradient topShadow (juce::Colours::black.withAlpha (0.42f), 0.0f, keysArea.getY(),
+                                    juce::Colours::transparentBlack, 0.0f, keysArea.getY() + 7.0f, false);
+    g.setGradientFill (topShadow);
+    g.fillRect (keysArea.getX(), keysArea.getY(), keysArea.getWidth(), 7.0f);
+
+    // Teclas negras esculpidas con sombra y bisel especular.
     for (int n = firstNote; n <= getLastNote(); ++n)
     {
         if (! isBlack (n))
             continue;
         auto r = keyBounds (n);
-        g.setColour (lit[(size_t) n] ? colour::accent : colour::blackKey);
-        g.fillRoundedRectangle (r, 3.0f);
+        const bool down = lit[(size_t) n];
+
+        g.setColour (juce::Colours::black.withAlpha (0.45f));
+        g.fillRoundedRectangle (r.translated (1.0f, 1.8f), 2.0f);
+
+        juce::ColourGradient bg (down ? colour::accentBright : colour::blackKeyTop, r.getX(), r.getY(),
+                                 down ? colour::accentDark   : colour::blackKey,    r.getX(), r.getBottom(), false);
+        g.setGradientFill (bg);
+        g.fillRoundedRectangle (r, 2.0f);
+
+        const auto innerFace = r.reduced (1.6f, 2.0f).withTrimmedBottom (down ? 3.5f : 6.5f);
+        g.setColour (down ? colour::accentBright.withAlpha (0.45f) : juce::Colours::white.withAlpha (0.11f));
+        g.fillRoundedRectangle (innerFace, 1.2f);
+
+        g.setColour (juce::Colours::black);
+        g.drawRoundedRectangle (r, 2.0f, 0.8f);
+
         if (showKeyLabels && keyLabels[(size_t) n].isNotEmpty())
         {
-            g.setColour (juce::Colours::white.withAlpha (0.85f));
-            g.setFont (MJLookAndFeel::font (font::small, true));
-            g.drawText (keyLabels[(size_t) n], r.removeFromBottom (18.0f), juce::Justification::centred, false);
+            g.setColour (down ? colour::divider : juce::Colours::white.withAlpha (0.85f));
+            g.setFont (MJLookAndFeel::font (font::small - 0.5f, true));
+            g.drawText (keyLabels[(size_t) n], r.removeFromBottom (17.0f), juce::Justification::centred, false);
         }
     }
 }
@@ -214,6 +267,7 @@ KeyboardPanel::KeyboardPanel (DonKeyGMProcessor& p, std::function<bool()> focus)
     upButton.onClick   = [this] { shiftOctave (+1); };
 
     rangeLabel.setFont (MJLookAndFeel::font (font::button, true));
+    rangeLabel.setColour (juce::Label::textColourId, colour::accentBright);
     rangeLabel.setJustificationType (juce::Justification::centred);
     addAndMakeVisible (rangeLabel);
 
@@ -316,8 +370,15 @@ void KeyboardPanel::paint (juce::Graphics& g)
 {
     MJLookAndFeel::drawPanel (g, getLocalBounds().toFloat());
 
+    // Fondo hundido para el indicador de rango (C3 – C7).
+    const auto rangeBox = rangeLabel.getBounds().toFloat().reduced (2.0f, 1.0f);
+    g.setColour (colour::inset);
+    g.fillRoundedRectangle (rangeBox, size::smallRadius);
+    g.setColour (colour::panelOutline.withAlpha (0.7f));
+    g.drawRoundedRectangle (rangeBox, size::smallRadius, 1.0f);
+
     auto top = getLocalBounds().reduced (12, 8).removeFromTop (24);
-    auto indicator = top.removeFromRight (360);
+    auto indicator = top.removeFromRight (380);
     const auto textCol = focusShown ? colour::text : colour::textDim;
     const auto msg = focusShown ? juce::String::fromUTF8 (text::computerKeyboardActive)
                                 : juce::String::fromUTF8 (text::computerKeyboardInactive);
@@ -325,8 +386,14 @@ void KeyboardPanel::paint (juce::Graphics& g)
     g.setFont (MJLookAndFeel::font (font::small + 0.5f));
     const int textW = juce::GlyphArrangement::getStringWidthInt (g.getCurrentFont(), msg);
     auto textArea = indicator.removeFromRight (textW + 2);
+    const auto ledBounds = indicator.removeFromRight (16).toFloat().withSizeKeepingCentre (8.0f, 8.0f);
+    if (focusShown)
+    {
+        g.setColour (colour::good.withAlpha (0.35f));
+        g.fillEllipse (ledBounds.expanded (2.5f));
+    }
     g.setColour (focusShown ? colour::good : colour::knobTrack);
-    g.fillEllipse (indicator.removeFromRight (16).toFloat().withSizeKeepingCentre (8.0f, 8.0f));
+    g.fillEllipse (ledBounds);
     g.setColour (textCol);
     g.drawText (msg, textArea, juce::Justification::centredRight, false);
 }
