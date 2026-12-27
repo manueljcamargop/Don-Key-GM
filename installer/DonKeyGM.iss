@@ -20,9 +20,11 @@ AppId={{6D4A7379-4447-4D31-ABCD-EF0191820003}
 AppName=Don-Key GM
 AppVersion={#AppVersion}
 AppVerName=Don-Key GM {#AppVersion}
-AppPublisher=Manuel Camargo (Don-Key)
-DefaultDirName={commoncf64}\VST3
+AppPublisher=Don-Key Audio (Manuel Camargo)
+DefaultDirName={commonpf64}\Don-Key\Don-Key GM
 DisableDirPage=yes
+DirExistsWarning=no
+UsePreviousAppDir=no
 DisableProgramGroupPage=yes
 DisableReadyPage=no
 LicenseFile=..\LICENSE
@@ -36,6 +38,10 @@ PrivilegesRequired=admin
 WizardStyle=modern
 UninstallDisplayName=Don-Key GM {#AppVersion} (VST3)
 UninstallFilesDir={commonpf64}\Don-Key\Don-Key GM
+VersionInfoCompany=Don-Key Audio
+VersionInfoDescription=Instalador de Don-Key GM
+VersionInfoProductName=Don-Key GM
+VersionInfoProductVersion={#AppVersion}
 
 [Languages]
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
