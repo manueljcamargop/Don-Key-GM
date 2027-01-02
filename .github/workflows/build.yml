@@ -5,8 +5,13 @@ name: Build
 
 on:
   push:
+    branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -74,7 +79,11 @@ jobs:
         shell: bash
         run: |
           curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o pv.zip "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/${{ matrix.pluginval_zip }}"
-          unzip -oq pv.zip
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            powershell -NoProfile -Command "Expand-Archive -Path pv.zip -DestinationPath . -Force"
+          else
+            unzip -oq pv.zip
+          fi
           ${{ matrix.pluginval }} --strictness-level 10 --skip-gui-tests --timeout-ms 600000 \
             --validate "build/DonKeyGM_artefacts/Release/VST3/Don-Key GM.vst3"
 
@@ -97,12 +106,58 @@ jobs:
             installer/DonKeyGM.iss
           ls -l dist
 
+      - name: Package Windows VST3 ZIP & SHA-256
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $cmake = Get-Content CMakeLists.txt -Raw
+          if ($cmake -match 'project\(DonKeyGM VERSION ([0-9.]+)') { $version = $Matches[1] } else { throw "No version found" }
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          $vst3Zip = "release/Don-Key-GM-$version-Windows-x64-VST3.zip"
+          Compress-Archive -Path "build/DonKeyGM_artefacts/Release/VST3/Don-Key GM.vst3" -DestinationPath $vst3Zip -Force
+          $hash = (Get-FileHash -Path $vst3Zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $(Split-Path -Leaf $vst3Zip)" | Set-Content -NoNewline "$vst3Zip.sha256"
+          Get-ChildItem dist -Filter "*.exe" | ForEach-Object {
+            $dst = Join-Path "release" $_.Name
+            Copy-Item $_.FullName $dst -Force
+            $eh = (Get-FileHash -Path $dst -Algorithm SHA256).Hash.ToLower()
+            "$eh  $($_.Name)" | Set-Content -NoNewline "$dst.sha256"
+          }
+          Get-ChildItem release
+
+      - name: Upload Windows Release Artifact
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Don-Key-GM-Windows-Release
+          path: release/
+          if-no-files-found: error
+
       - name: Paquete .deb
         if: runner.os == 'Linux'
         run: |
           mkdir -p build-linux && ln -sfn ../build/DonKeyGM_artefacts build-linux/DonKeyGM_artefacts
           tools/make-deb.sh
           dpkg-deb --info dist/don-key-gm_*_amd64.deb
+
+      - name: Package Linux VST3 tar.gz & SHA-256
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          VERSION=$(sed -nE 's/^project\(DonKeyGM VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)
+          mkdir -p dist-linux
+          TAR_NAME="Don-Key-GM-${VERSION}-Linux-x64-VST3.tar.gz"
+          tar -czf "dist-linux/${TAR_NAME}" -C "build/DonKeyGM_artefacts/Release/VST3" "Don-Key GM.vst3"
+          (cd dist-linux && sha256sum "${TAR_NAME}" > "${TAR_NAME}.sha256")
+          ls -lh dist-linux/
+
+      - name: Upload Linux Release Artifact
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Don-Key-GM-Linux-Release
+          path: dist-linux/
+          if-no-files-found: error
 
       - name: Artefacto instalador
         if: runner.os != 'macOS'
@@ -112,3 +167,55 @@ jobs:
           path: |
             dist/*.exe
             dist/*.deb
+
+  release:
+    if: always() && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows Release files
+        uses: actions/download-artifact@v4
+        with:
+          name: Don-Key-GM-Windows-Release
+          path: release-files
+
+      - name: Publish GitHub Release (Windows x64)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-files/* --repo "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create "$TAG" release-files/* \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "Don-Key GM ${TAG}" \
+              --generate-notes \
+              || gh release upload "$TAG" release-files/* --repo "${GITHUB_REPOSITORY}" --clobber
+          fi
+
+  release-linux:
+    if: always() && startsWith(github.ref, 'refs/tags/v')
+    needs: [build, release]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Linux Release files
+        uses: actions/download-artifact@v4
+        with:
+          name: Don-Key-GM-Linux-Release
+          path: release-files
+
+      - name: Publish Linux assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-files/* --repo "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create "$TAG" release-files/* \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "Don-Key GM ${TAG}" \
+              --generate-notes \
+              || gh release upload "$TAG" release-files/* --repo "${GITHUB_REPOSITORY}" --clobber
+          fi
